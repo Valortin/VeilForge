@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: Apache-2.0
+// VeilForge AI Wave 5: private allocation *policy*, not proof of custodial holdings.
+// Fixed 8 slots may be zero for unused holdings; ALL allocated weights must be included.
+// Circuit arguments are private unless deliberately disclosed.
+// Public ledger stores only policy cap and successful attestation count.
+// Status: source prototype; compilation and deployment have NOT been verified.
+pragma language_version >= 0.28;
+import CompactStandardLibrary;
+
+export sealed ledger maxHoldingBps: Uint<64>;
+export ledger verifiedPolicyChecks: Uint<64>;
+
+constructor(maxBps: Uint<64>) {
+  assert(maxBps > 0 && maxBps <= 10000, "Invalid maximum holding percentage");
+  maxHoldingBps = disclose(maxBps);
+}
+
+export circuit attestPrivateWeights(
+  w1: Uint<64>, w2: Uint<64>, w3: Uint<64>, w4: Uint<64>,
+  w5: Uint<64>, w6: Uint<64>, w7: Uint<64>, w8: Uint<64>
+): [] {
+  assert(w1 <= 10000 && w2 <= 10000 && w3 <= 10000 && w4 <= 10000, "Weight out of range");
+  assert(w5 <= 10000 && w6 <= 10000 && w7 <= 10000 && w8 <= 10000, "Weight out of range");
+  assert(w1 + w2 + w3 + w4 + w5 + w6 + w7 + w8 == 10000, "Weights must sum to 100 percent");
+  assert(w1 <= maxHoldingBps && w2 <= maxHoldingBps && w3 <= maxHoldingBps && w4 <= maxHoldingBps, "Position exceeds cap");
+  assert(w5 <= maxHoldingBps && w6 <= maxHoldingBps && w7 <= maxHoldingBps && w8 <= maxHoldingBps, "Position exceeds cap");
+  verifiedPolicyChecks = (verifiedPolicyChecks + 1) as Uint<64>;
+}

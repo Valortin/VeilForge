@@ -59,7 +59,7 @@ export function runBacktest(composition: Composition[], candles: Candle[], opts:
     return m;
   });
   const dates = [...maps[0].keys()].filter(d => maps.every(m => m.has(d))).sort();
-  if (dates.length < 7) throw new Error("At least seven overlapping daily prices are needed. Import more history or request live SoSoValue candles.");
+  if (dates.length < 7) throw new Error("At least seven overlapping daily prices are needed. Import more history or request provider daily candles.");
   let units = composition.map((c, i) => startingValue * c.weight / (maps[i].get(dates[0]) as number));
   const points = [] as BacktestResult["points"];
   let high = startingValue;

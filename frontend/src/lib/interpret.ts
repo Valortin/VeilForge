@@ -18,6 +18,6 @@ export function localInterpret(prompt: string, availableSymbols: string[] = []):
   return {
     title: `${theme} Index`, theme, risk, weighting, maxWeight,
     candidateSymbols: candidateSymbols.length >= 2 ? candidateSymbols : availableSymbols.slice(0, 8),
-    rationale: "Rules-based interpretation (OpenAI key not configured). Starter universes are editorial presets, not official SoSoValue sector classifications. Review assets before building."
+    rationale: "Rules-based interpretation (OpenAI key not configured). Starter universes are editorial presets, not official market-provider sector classifications. Review assets before building."
   };
 }

@@ -1,6 +1,6 @@
 export type Theme = "AI & Compute" | "DeFi" | "Layer 1" | "Infrastructure" | "Custom";
 export type Weighting = "equal" | "market-cap" | "capped";
-export type DataSource = "none" | "sosovalue" | "csv" | "saved";
+export type DataSource = "none" | "coingecko" | "csv" | "saved";
 export type Asset = {
   id: string;
   symbol: string;
@@ -11,7 +11,6 @@ export type Asset = {
   change24h: number | null;
 };
 export type Candle = { id: string; date: string; close: number };
-export type BenchmarkPoint = { date: string; close: number };
 export type Composition = { asset: Asset; weight: number };
 export type StoredIndex = {
   id: string;

@@ -1,329 +1,140 @@
-# IndexForge AI
+# VeilForge AI 🌙
 
-**AI-Powered Crypto Index Builder & Portfolio Intelligence Platform**
+**Privacy-preserving portfolio intelligence, built toward the Midnight ecosystem.**
 
-> Turn an investment idea into a transparent, rules-based crypto index with explainable portfolio construction, historical simulation, benchmark comparison, and rebalancing insights.
+VeilForge AI reuses the original IndexForge dark fintech dashboard with AI-assisted index specifications, real-market-data research, historical simulations, allocation checks and a browser-encrypted private strategy export.
 
-**Project:** SoSoValue WaveHack Buildathon — Wave 3  
-**Status:** In development / MVP  
-**Category:** AI · Crypto market intelligence · Portfolio analytics · Index construction
+The privacy extension is meaningful new work: a Compact circuit designed to prove that a privately supplied position amount complies with a public position cap. **It has not yet been compiled or deployed in this package.**
 
-> [!NOTE]
-> This README describes the intended MVP and development setup. Features marked as planned are not claims that they are already implemented. Buildathon eligibility, dates, and API entitlements should be confirmed using the official program resources.
+## Buildathon and focus
 
-## Overview
+- Program: [Midnight Buildathon — AKINDO](https://app.akindo.io/wave-hacks/jaMZjqPOBsLXvjdG)
+- Category: Privacy-first financial research tool
+- Wave: 3 (the uploaded competition page contains conflicting schedules; verify the active deadline and official rules).
+- Critical technical eligibility: **at least one Compact contract that compiles successfully**. This is not yet evidenced in this package.
+- License: New Compact code in `contracts/` is Apache-2.0. Add `midnightntwrk` as a GitHub repository topic.
 
-IndexForge AI is a platform for designing and evaluating customized cryptocurrency indexes. Users describe an investment theme in natural language—for example, *“Build a moderately risky AI infrastructure index with five tokens and a maximum 30% weight per asset.”* The application translates that request into explicit screening and weighting rules, then uses supported market data to calculate and explain a hypothetical index.
+## Functionality now
 
-The goal is to make thematic crypto index research **transparent, reproducible, and accessible**, without presenting AI-generated allocations or performance claims as verified financial results.
+| Feature | Status |
+|---|---|
+| Dashboard, responsive dark design and real data tables | Implemented |
+| Index construction, AI/rules interpretation | Implemented (AI optional) |
+| Backtesting, rebalancing calculations and CSV imports | Implemented |
+| CoinGecko public prices and 90-day history | Implemented adapter (requires network/quota) |
+| Local browser saved drafts | Implemented, **not encrypted** |
+| Encrypted browser export/import (AES-GCM/PBKDF2) | Implemented, tests supplied |
+| Local risk policy preview | Implemented (**not ZK**) |
+| Midnight Compact contract | Source supplied, **not compile-verified** |
+| Zero-knowledge proof generation, wallet, Preprod transaction | **Not implemented** |
 
-## Planned MVP Features
+## Run on your existing Windows / Git Bash setup
 
-- **AI Index Builder:** Convert plain-English prompts into validated index specifications.
-- **Asset Screening:** Filter supported assets by sector/theme, market cap, liquidity, and data availability.
-- **Transparent Weighting:** Equal-weight, market-cap-weighted, and capped market-cap approaches.
-- **Portfolio Dashboard:** Asset composition, weight breakdowns, and visual analytics.
-- **Historical Backtesting:** Simulated performance with explicit assumptions, rebalancing rules, and transaction-cost estimates.
-- **Benchmark Comparison:** Compare custom indexes against accessible SoSoValue SSI benchmarks when the required data is available.
-- **Risk Analytics:** Volatility, drawdown, concentration, and related portfolio statistics.
-- **Rebalancing Assistant:** Identify weight drift and propose reviewable, non-automatic allocation changes.
-- **Saved Strategies:** Persist index configurations and simulation results after authentication is integrated.
-
-**MVP approach:** Research, index design, and simulation first. Wallet connections and trade execution are optional future enhancements, not prerequisites.
-
-## Tech Stack
-
-| Area | Technology |
-| --- | --- |
-| Frontend | Next.js (App Router), React, TypeScript |
-| Styling and components | Tailwind CSS, shadcn/ui, Lucide React |
-| Data visualization | Recharts, TradingView Lightweight Charts, D3 |
-| Client-side state | Zustand |
-| Server state and HTTP | TanStack Query, Axios |
-| Forms and validation | React Hook Form, Zod |
-| AI | OpenAI API (server-side only) |
-| Market intelligence | SoSoValue API, subject to access and endpoint availability |
-| Authentication and storage | Supabase Auth and PostgreSQL |
-| Analytics backend (planned) | Python, FastAPI, Pydantic, Pandas, NumPy |
-| Testing | Vitest, Testing Library, Playwright; Pytest for backend |
-| Deployment (planned) | Vercel (frontend), Railway (backend), Supabase |
-| Optional Web3 support | wagmi, viem |
-
-## Repository Layout
-
-The **Next.js app lives directly in `frontend/`**, not in `frontend/indexforge/` or another nested folder.
-
-```text
-indexforge/
-├── frontend/
-│   ├── public/
-│   ├── src/
-│   │   ├── app/
-│   │   │   ├── dashboard/
-│   │   │   ├── create/
-│   │   │   ├── indexes/
-│   │   │   ├── backtest/
-│   │   │   ├── compare/
-│   │   │   └── settings/
-│   │   ├── components/
-│   │   │   ├── ui/
-│   │   │   ├── layout/
-│   │   │   ├── dashboard/
-│   │   │   ├── charts/
-│   │   │   ├── index-builder/
-│   │   │   ├── portfolio/
-│   │   │   └── rebalancing/
-│   │   ├── features/
-│   │   ├── hooks/
-│   │   ├── lib/
-│   │   ├── store/
-│   │   ├── types/
-│   │   └── config/
-│   ├── .env.local              # local only; never commit
-│   └── package.json
-├── backend/                    # planned FastAPI service
-├── docs/                       # planned documentation
-└── README.md
-```
-
-Some paths above are **target structure** and may not exist until their features are implemented.
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js (current supported LTS version recommended)
-- npm
-- Python 3.11+ **when adding the backend**
-- Git
-- Optional: Supabase project, OpenAI API key, and approved SoSoValue API access
-
-### 1. Clone the repository
+Keep your existing project path (`indexforge/frontend`) so existing git and VS Code configuration are preserved. Unzip and **merge** the supplied `indexforge/frontend` source into your existing frontend; back up your originals first.
 
 ```bash
-git clone <YOUR_REPOSITORY_URL>
-cd indexforge
-```
-
-Replace `<YOUR_REPOSITORY_URL>` with the actual Git repository URL. If you already have the project locally, simply open its root folder.
-
-### 2. Create the frontend (only if not already initialized)
-
-From the `indexforge` root:
-
-```bash
-npx create-next-app@latest frontend --typescript --tailwind --eslint --app --src-dir --import-alias "@/*" --use-npm
-```
-
-**If `frontend/package.json` already exists, do not run `create-next-app` again.** Continue with the next step.
-
-### 3. Install dependencies
-
-```bash
-cd frontend
+cd indexforge/frontend
+bash scripts/migrate-from-indexforge.sh  # Run once after merging, deletes obsolete files
 npm install
-```
-
-For a freshly initialized project that does not yet list the planned feature packages, install them as needed:
-
-```bash
-# UI and utilities
-npm install lucide-react clsx tailwind-merge class-variance-authority
-
-# Financial charts
-npm install recharts lightweight-charts d3
-npm install -D @types/d3
-
-# State management and HTTP
-npm install zustand @tanstack/react-query axios
-
-# AI, forms, and input validation
-npm install openai zod react-hook-form @hookform/resolvers
-
-# Auth and storage
-npm install @supabase/supabase-js @supabase/ssr
-
-# Dates, animations, and notifications
-npm install date-fns framer-motion sonner
-
-# Test tooling
-npm install -D vitest @testing-library/react @testing-library/jest-dom jsdom @playwright/test
-```
-
-Initialize the component library if needed:
-
-```bash
-npx shadcn@latest init
-npx shadcn@latest add button card input label textarea select tabs table badge separator dialog dropdown-menu sheet sidebar skeleton progress tooltip alert form switch slider sonner chart
-```
-
-For browser tests, run `npx playwright install chromium`.
-
-### 4. Configure local environment
-
-Create `frontend/.env.local`:
-
-```dotenv
-NEXT_PUBLIC_APP_NAME="IndexForge AI"
-NEXT_PUBLIC_API_URL="http://localhost:8000"
-NEXT_PUBLIC_SUPABASE_URL=""
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=""
-
-# Server-side only. Prefer storing these in backend/.env once FastAPI is added.
-OPENAI_API_KEY=""
-SOSOVALUE_API_KEY=""
-```
-
-**Security requirements:**
-
-- Never commit `.env.local`, `backend/.env`, or API secrets.
-- Never prefix private API keys with `NEXT_PUBLIC_`.
-- Access OpenAI and SoSoValue credentials only from trusted server-side code.
-- Configure Supabase Row Level Security before allowing users to save private data.
-- Empty example values are placeholders, not working credentials.
-
-### 5. Run the frontend
-
-```bash
+cp .env.example .env.local
 npm run dev
 ```
 
-Open **http://localhost:3000**.
+Go to http://localhost:3000. To fix the previously seen Recharts error, `react-redux`, `@reduxjs/toolkit`, and `react-is` are now declared in `package.json`.
 
-### 6. Verify the build
+Check the build and tests:
 
 ```bash
-npx tsc --noEmit
-npm run lint
+npm run typecheck
+npm test
 npm run build
 ```
 
-The lint command assumes the generated `package.json` contains an appropriate `lint` script. If not, configure ESLint or use `npx eslint .`.
+## Market data and privacy boundaries
 
-## Backend Setup (Planned)
+Midnight is **not a cryptocurrency price API**. VeilForge uses optional CoinGecko public endpoints and client-uploaded CSVs for pricing, **not** to store portfolio secrets on Midnight. Optional `COINGECKO_DEMO_API_KEY` goes in `frontend/.env.local`. `OPENAI_API_KEY` is optional; enabling AI sends prompts to a third-party service, so do not include private holdings in prompts.
 
-The Python service will own asset eligibility logic, portfolio math, historical simulations, and server-to-server API calls. When the backend has been created:
+Browser `Save` drafts remain plaintext in localStorage; use **Privacy Vault → Download encrypted index** for a passphrase-encrypted file, and do not lose the passphrase. Local privacy checks are conventional JavaScript; **they do not produce ZK proofs**.
 
-```bash
-cd backend
-python -m venv .venv
-# Windows PowerShell:
-.venv\Scripts\Activate.ps1
-# macOS/Linux:
-# source .venv/bin/activate
-
-pip install fastapi "uvicorn[standard]" pydantic pandas numpy httpx python-dotenv pytest
-uvicorn app.main:app --reload --port 8000
-```
-
-These commands require an implemented `backend/app/main.py`; the backend is not generated by the frontend setup instructions.
-
-## How Index Creation Will Work
-
-1. **Describe a theme:** e.g., “Create a five-asset DeFi index with moderate risk.”
-2. **Interpret the prompt:** Generate a structured, schema-validated index configuration.
-3. **Screen assets:** Apply data-backed eligibility rules and document exclusions.
-4. **Calculate weights:** Use deterministic functions, not LLM-invented percentages.
-5. **Simulate performance:** Use historical data without look-ahead bias, with clearly documented rebalance dates and costs.
-6. **Compare benchmarks:** Display supported SSI comparisons when trustworthy benchmark series are available.
-7. **Review rebalancing:** Show suggested target changes for user review; never execute automatically in the MVP.
-
-### Illustrative Index Configuration
-
-```json
-{
-  "name": "AI Infrastructure Index",
-  "theme": "AI & Infrastructure",
-  "assetCount": 5,
-  "riskProfile": "moderate",
-  "weighting": "capped_market_cap",
-  "maxAssetWeight": 0.3,
-  "rebalanceFrequency": "monthly"
-}
-```
-
-This is an **example configuration**, not a verified list of investable assets or a live index.
-
-## Financial Methodology
-
-For an index of `N` assets:
-
-**Equal weighting:**
+## Architecture
 
 ```text
-weight_i = 1 / N
+indexforge/                  # Existing folder name can stay
+├── frontend/                # Next.js 15 + React 19 + TypeScript
+│   ├── src/app/             # Dashboard, API routes
+│   ├── src/components/      # VeilForge dashboard, original styling
+│   ├── src/lib/             # Portfolio analytics, crypto vault, data provider
+│   └── tests/               # Engine and encrypted vault tests
+└── contracts/               # Midnight Compact privacy policy prototype
+    ├── private-allocation.compact
+    ├── README.md
+    ├── package.json
+    └── LICENSE              # Apache-2.0
 ```
 
-**Market-cap weighting:**
+## Next integration milestone (required for Midnight judging)
 
-```text
-weight_i = market_cap_i / sum(market_cap_j)
-```
+1. In WSL2 Ubuntu, install Compact toolchain **0.36.1** and compile `contracts/private-allocation.compact`.
+2. Add Midnight.js wallet/connect integration, proof provider and generated contract bindings.
+3. Test success and failure proofs locally, then deploy to Midnight Preprod and record transaction IDs.
+4. Connect Privacy Vault to real contract calls, then collect reproducible test evidence.
+5. Publish a GitHub repository with topic `midnightntwrk`, README, pitch deck, video demo and accurate progress report.
 
-**One-period index return (start-of-period weights):**
+Consult https://docs.midnight.network/getting-started/installation and https://docs.midnight.network/guides/deploy-and-operate; use network-supported SDK versions from the compatibility matrix.
 
-```text
-portfolio_return_t = sum(weight_i_(t-1) * asset_return_i_t)
-```
+**Security disclaimer:** Prototype software, not financial advice, not audited and no live trading. Strategy encryption protects exported files, not user-provided API prompt data or unencrypted local drafts.
 
-The backend should enforce valid weights, positive/eligible asset values, concentration caps, data-quality checks, and explicit index reconstitution rules. Backtests should disclose fees, missing data, survivorship and look-ahead bias, and whether any benchmark is directly comparable.
+## Safe migration from an existing frontend
 
-## SoSoValue Integration
-
-IndexForge AI is designed to use SoSoValue market intelligence where permitted by the API subscription and documentation.
-
-- [SoSoValue Developer Console](https://sosovalue.com/developer/dashboard)
-- [SoSoValue API Documentation](https://sosovalue.gitbook.io/soso-value-api-doc/)
-- [SoSoValue Indexes](https://ssi.sosovalue.com/)
-
-API datasets, coverage, endpoint behavior, access permissions, and rate limits must be confirmed before integrating individual features. If an endpoint is unavailable, the UI should clearly indicate that rather than silently portraying invented data as live.
-
-## Testing Plan
-
-- **Unit tests:** Weight totals, eligibility filters, caps, returns, and rebalancing calculations.
-- **API tests:** Schema validation, authentication boundaries, market-data errors, and cache behavior.
-- **Component tests:** Index-builder forms, loading/error states, and charts.
-- **End-to-end tests:** Prompt → validated index → simulation → comparison → saved configuration.
-
-## Roadmap
-
-- [ ] Scaffold and verify Next.js frontend
-- [ ] Build responsive dashboard shell and navigation
-- [ ] Connect approved SoSoValue market-data endpoints
-- [ ] Implement AI prompt-to-index schema
-- [ ] Implement deterministic screening and weighting
-- [ ] Build allocation and risk analytics dashboards
-- [ ] Add backtesting and SSI benchmark comparisons
-- [ ] Add rebalancing previews
-- [ ] Integrate authentication and saved strategies
-- [ ] Add automated tests, deployment, and demo walkthrough
-- [ ] Evaluate optional wallet connectivity and on-chain workflows
-
-## Buildathon Submission Checklist
-
-Check the official WaveHack rules for the latest submission requirements. The supplied project brief identifies the following expected deliverables:
-
-- Public GitHub repository and clear setup instructions
-- Public live demo URL
-- Project overview and team information
-- Wave progress changelog
-- Short project introduction/demo video (recommended)
-- Meaningful SoSoValue integration and functional demonstration
-
-Add deployment URLs, demo footage, and competition-specific details once available.
-
-## Responsible Financial Use
-
-IndexForge AI is intended for **research and educational simulation**, not investment advice. Past or simulated performance does not guarantee future returns. Crypto assets involve substantial volatility, liquidity, custody, and market risks. Suggested portfolios require independent evaluation. No live trading or automatic asset custody is part of the initial MVP.
-
-## Contributing
-
-Issues and pull requests are welcome as development progresses. When submitting changes, include a concise explanation, relevant tests, and screenshots for major UI changes.
-
-## License
-
-**Not yet specified.** Add a `LICENSE` file before describing this repository as open-source or authorizing reuse under a particular license.
+Back up/commit first. Extract the new `indexforge/frontend` over your existing `indexforge/frontend` (do not nest another folder). Run `bash scripts/migrate-from-indexforge.sh` from Git Bash, or run `./scripts/migrate-from-indexforge.ps1` in PowerShell to remove obsolete SoSoValue API routes, the old component and logo, then reinstall dependencies. Existing `node_modules` and `package-lock.json` can remain; npm will reconcile them. Your prior saved drafts remain readable via the old localStorage key until new drafts are saved.
 
 ---
 
-**IndexForge AI** — Design indexes with AI. Validate them with data. Understand the risks.
+## Internal iteration: Wave 5 feature update
+
+**Note:** "Wave 5" here names a proposed VeilForge development milestone, **not an official fifth wave** of the three-wave Midnight Buildathon.
+
+This version retains the existing dark-purple Next.js dashboard and adds a **Wave 5 Tools** entry to the sidebar. Features implemented in source:
+
+| Feature | What actually works | Boundaries |
+|---|---|---|
+| Privacy-safe risk intelligence | Deterministic local concentration, drift, historical volatility assessment | Reports are educational; no prediction or trade execution |
+| Opt-in AI explanations | Sends only five categorical risk values to `/api/recommendations` | Requires `OPENAI_API_KEY`; external provider receives summary and request metadata |
+| Encrypted collaboration | AES-GCM/PBKDF2 encrypted review request/response files, matching review IDs, tamper/wrong-passphrase rejection | File exchange, not live collaboration; reviewer identity is self-declared; passphrase shared separately |
+| Cross-chain portfolio viewer | Reads public native ETH balances on Ethereum, Base, Arbitrum via server-side JSON-RPC | Public addresses only, not Midnight shielded assets; RPCs may rate-limit or fail; no tokens/bridges/transactions |
+| Automated drift watch | Recalculates suggested rebalance actions on changes and every 60 seconds with an open browser tab; CSV export | No background jobs, no trade execution, no wallet custody |
+| Enhanced Compact policy source | New `contracts/allocation-policy.compact` evaluates a complete eight-slot self-declared allocation and a public cap | Compilation, proof generation, deployment and wallet connectivity are NOT yet verified or provided |
+
+### Update an existing installation
+
+Back up/commit your changes and merge the package's `indexforge/frontend` and `indexforge/contracts` directories over your existing directories. **Do not** create a second nested frontend. If your project has already migrated from IndexForge to VeilForge, do not re-run the old one-time migration script. In Git Bash:
+
+```bash
+cd indexforge/frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:3000 and use **Wave 5 Tools** in the sidebar. The package uses the previous frontend dependencies plus the libraries already declared in `package.json`. If you need a new environment file, run `cp .env.example .env.local`, but do not overwrite one containing your keys.
+
+Run `npm run typecheck`, `npm test`, and `npm run build` in your machine after installation. Automated Node-level smoke checks for the Wave 5 privacy utility, review handoff and CSV generation passed in the preparation environment, but a complete Next.js build, live RPC check, and Compact compilation were not available there. These remain required verification steps.
+
+### Environment and privacy
+
+- `OPENAI_API_KEY`: optional, server-only. Opt in separately before sending categorical risk metrics to OpenAI.
+- `COINGECKO_DEMO_API_KEY`: optional for market data.
+- `ETHEREUM_RPC_URL`, `BASE_RPC_URL`, `ARBITRUM_RPC_URL`: optional trusted server-side read-only RPC endpoints. Defaults are public best-effort endpoints; a failure is reported as unavailable.
+- Encrypted collaboration files are created and read in-browser. Sharing the passphrase gives the recipient access to the entire exported portfolio snapshot. There is no cryptographic verification of reviewer identity or granular authorization enforcement.
+- Do not store real credentials, secrets, or wallet recovery phrases in this tool. This project has not been security-audited.
+
+### Relevant files
+
+- `frontend/src/components/wave5-tools.tsx` — new navigable tools, no visual redesign
+- `frontend/src/lib/collaboration.ts` — encrypted file-based reviewer exchange
+- `frontend/src/lib/wave5.ts` — local risk intelligence and plan export
+- `frontend/src/app/api/recommendations/route.ts` — sanitized, opt-in AI risk narrative
+- `frontend/src/app/api/chains/route.ts` — public, read-only chain balance RPC adapter
+- `frontend/tests/wave5.test.ts` — privacy and analytics unit tests
+- `contracts/allocation-policy.compact` — next-step research contract, not compile-verified
+
+Live multi-user synchronization, institutional permissions, cross-chain trading, and actual Midnight proof transactions remain separate engineering milestones.

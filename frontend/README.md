@@ -1,145 +1,140 @@
-# IndexForge AI
+# VeilForge AI 🌙
 
-**An explainable crypto index builder and research workspace.**
+**Privacy-preserving portfolio intelligence, built toward the Midnight ecosystem.**
 
-IndexForge AI turns natural-language investment ideas into transparent portfolio rules, constructs deterministic asset weights, simulates returns using observed daily prices, compares with SoSoValue indexes, and generates manual rebalancing plans. This repository contains the **Next.js frontend** and built-in server-side API adapters.
+VeilForge AI reuses the original IndexForge dark fintech dashboard with AI-assisted index specifications, real-market-data research, historical simulations, allocation checks and a browser-encrypted private strategy export.
 
-> Research only. IndexForge AI does not place orders, hold funds, issue tokens or guarantee investment returns. SoDEX and ValueChain integration are future work, **not implemented** in this release.
+The privacy extension is meaningful new work: a Compact circuit designed to prove that a privately supplied position amount complies with a public position cap. **It has not yet been compiled or deployed in this package.**
 
-## What works in this release
+## Buildathon and focus
 
-- Responsive dark-themed desktop and mobile workspace.
-- Index builder with natural-language prompt parsing (OpenAI powered if configured; clearly labeled deterministic rules fallback otherwise).
-- Configurable starter universes and manually selected assets.
-- Equal-weight, market-cap and capped-market-cap portfolio construction with input validation.
-- Backtesting using actual SoSoValue daily prices or user-imported CSV historical data.
-- Annualized historical volatility, drawdown, cumulative return and 7/30/60/90-day rebalance schedules.
-- SSI benchmark ticker list, historical closes and reported constituents (requires SoSoValue API access).
-- Manual allocation drift detection and trade-*suggestion* export. **No execution.**
-- Browser-local saved indexes, JSON export and CSV reports.
-- Clear missing-data and API-error states instead of invented market values.
+- Program: [Midnight Buildathon — AKINDO](https://app.akindo.io/wave-hacks/jaMZjqPOBsLXvjdG)
+- Category: Privacy-first financial research tool
+- Wave: 3 (the uploaded competition page contains conflicting schedules; verify the active deadline and official rules).
+- Critical technical eligibility: **at least one Compact contract that compiles successfully**. This is not yet evidenced in this package.
+- License: New Compact code in `contracts/` is Apache-2.0. Add `midnightntwrk` as a GitHub repository topic.
 
-## Quick start
+## Functionality now
 
-You can copy the entire `frontend/` folder into your existing `indexforge/frontend` directory, or clone the repository:
+| Feature | Status |
+|---|---|
+| Dashboard, responsive dark design and real data tables | Implemented |
+| Index construction, AI/rules interpretation | Implemented (AI optional) |
+| Backtesting, rebalancing calculations and CSV imports | Implemented |
+| CoinGecko public prices and 90-day history | Implemented adapter (requires network/quota) |
+| Local browser saved drafts | Implemented, **not encrypted** |
+| Encrypted browser export/import (AES-GCM/PBKDF2) | Implemented, tests supplied |
+| Local risk policy preview | Implemented (**not ZK**) |
+| Midnight Compact contract | Source supplied, **not compile-verified** |
+| Zero-knowledge proof generation, wallet, Preprod transaction | **Not implemented** |
+
+## Run on your existing Windows / Git Bash setup
+
+Keep your existing project path (`indexforge/frontend`) so existing git and VS Code configuration are preserved. Unzip and **merge** the supplied `indexforge/frontend` source into your existing frontend; back up your originals first.
 
 ```bash
 cd indexforge/frontend
+bash scripts/migrate-from-indexforge.sh  # Run once after merging, deletes obsolete files
 npm install
 cp .env.example .env.local
 npm run dev
 ```
 
-Windows PowerShell alternative to `cp`:
+Go to http://localhost:3000. To fix the previously seen Recharts error, `react-redux`, `@reduxjs/toolkit`, and `react-is` are now declared in `package.json`.
 
-```powershell
-Copy-Item .env.example .env.local
-```
-
-Open http://localhost:3000.
-
-The **Data Center** lets you import actual market snapshots and historical price CSV files even without API keys. Download the blank templates there. With a valid SoSoValue key the application requests live snapshots via its own server routes.
-
-### Environment variables (`frontend/.env.local`)
-
-```dotenv
-SOSOVALUE_API_KEY=your_sosovalue_key
-OPENAI_API_KEY=your_optional_openai_key
-OPENAI_MODEL=gpt-4o-mini
-```
-
-Keys must remain **server-side**. Never add `NEXT_PUBLIC_` to the secret names and never commit `.env.local`. Restart the development server after editing environment variables.
-
-SoSoValue API: https://sosovalue.com/developer/docs
-
-## Directory layout
-
-```text
-indexforge/
-├── README.md
-└── frontend/
-    ├── src/app/page.tsx                # Main workspace
-    ├── src/app/globals.css             # Layout + responsive theme
-    ├── src/app/api/status/route.ts     # Integration status
-    ├── src/app/api/market/route.ts     # SoSoValue currency snapshots
-    ├── src/app/api/history/route.ts    # SoSoValue currency daily klines
-    ├── src/app/api/indices/route.ts    # SSI tickers, holdings and klines
-    ├── src/app/api/interpret/route.ts  # OpenAI prompt -> index specification
-    ├── src/components/                 # Functional application UI
-    ├── src/lib/engine.ts               # Deterministic index/backtest logic
-    ├── src/lib/imports.ts              # CSV input and export
-    ├── src/lib/interpret.ts            # Key-free transparent parser
-    ├── src/lib/sosovalue.ts            # Authenticated server-only fetch
-    ├── tests/                          # Portfolio and import unit tests
-    └── .env.example
-```
-
-## Real data connections
-
-Official SoSoValue v1 endpoints accessed server-side:
-
-- `GET /currencies`
-- `GET /currencies/{currency_id}/market-snapshot`
-- `GET /currencies/{currency_id}/klines?interval=1d&limit=90`
-- `GET /indices`
-- `GET /indices/{index_ticker}/constituents`
-- `GET /indices/{index_ticker}/klines?interval=1d&limit=90`
-
-The API key goes in `x-soso-api-key`, not client JavaScript. Historical daily candles are generally limited to the most recent **three months**. Some instruments/tickers may not be returned; the UI displays provider warnings. Snapshot calls are cached for 60 seconds and historical data for five minutes.
-
-## CSV import formats
-
-Market snapshot CSV (upload first):
-
-```csv
-symbol,name,price,marketCap,volume24h
-```
-
-Daily history CSV (after selecting a market source):
-
-```csv
-date,symbol,close
-```
-
-Market-cap weighting requires positive market capitalization values; equal-weight does not. Backtesting requires at least **seven overlapping daily dates** across the selected assets. No synthetic prices are bundled or presented as live data.
-
-## How the calculations work
-
-**Weights:** equal weight `1/N`, market cap `cap / sum(cap)` or capped market cap (redistribution until all individual weights satisfy the selected cap).
-
-**Backtest:** buy current index constituents at the first common historical closing prices, hold constant units, rebalance at the specified interval, subtract turnover-based basis-point fees, then calculate daily portfolio values. Metrics are derived from observed price points.
-
-**Limitations:** choosing today's constituents for a backtest introduces survivorship/selection bias. Daily closes are not guaranteed execution prices. The tool does not model taxes, slippage beyond user-selected fees, corporate actions, price-feed revisions or liquidity constraints. Results are research illustrations, not investment advice.
-
-## Commands
+Check the build and tests:
 
 ```bash
-npm run dev
-npm run build
-npm run start
 npm run typecheck
 npm test
+npm run build
 ```
 
-## Security and deployment
+## Market data and privacy boundaries
 
-- `OPENAI_API_KEY` and `SOSOVALUE_API_KEY` live only on the server.
-- Client applications receive normalized data, not API credentials.
-- Data imports are validated and errors are visible.
-- Saved indexes are currently in **localStorage**, not synced across devices.
-- Before a public production launch, add authentication, per-user quotas/rate limiting to protect metered upstream APIs, persistent storage (e.g. Supabase) and monitoring.
-- SoDEX/ValueChain trading is not included; do not represent this project as an executable financial product.
+Midnight is **not a cryptocurrency price API**. VeilForge uses optional CoinGecko public endpoints and client-uploaded CSVs for pricing, **not** to store portfolio secrets on Midnight. Optional `COINGECKO_DEMO_API_KEY` goes in `frontend/.env.local`. `OPENAI_API_KEY` is optional; enabling AI sends prompts to a third-party service, so do not include private holdings in prompts.
 
-## Buildathon
+Browser `Save` drafts remain plaintext in localStorage; use **Privacy Vault → Download encrypted index** for a passphrase-encrypted file, and do not lose the passphrase. Local privacy checks are conventional JavaScript; **they do not produce ZK proofs**.
 
-Created for the SoSoValue WaveHack concept: AI-assisted, transparent on-chain finance research with actionable portfolio analysis. This version emphasizes a working core and accurate data handling before extending to on-chain integrations.
+## Architecture
 
-## Official references
+```text
+indexforge/                  # Existing folder name can stay
+├── frontend/                # Next.js 15 + React 19 + TypeScript
+│   ├── src/app/             # Dashboard, API routes
+│   ├── src/components/      # VeilForge dashboard, original styling
+│   ├── src/lib/             # Portfolio analytics, crypto vault, data provider
+│   └── tests/               # Engine and encrypted vault tests
+└── contracts/               # Midnight Compact privacy policy prototype
+    ├── private-allocation.compact
+    ├── README.md
+    ├── package.json
+    └── LICENSE              # Apache-2.0
+```
 
-- https://sosovalue.com/developer/docs
-- https://sosovalue.com/developer/data/currency
-- https://sosovalue.com/developer/data/index
+## Next integration milestone (required for Midnight judging)
 
-## Status
+1. In WSL2 Ubuntu, install Compact toolchain **0.36.1** and compile `contracts/private-allocation.compact`.
+2. Add Midnight.js wallet/connect integration, proof provider and generated contract bindings.
+3. Test success and failure proofs locally, then deploy to Midnight Preprod and record transaction IDs.
+4. Connect Privacy Vault to real contract calls, then collect reproducible test evidence.
+5. Publish a GitHub repository with topic `midnightntwrk`, README, pitch deck, video demo and accurate progress report.
 
-**Source-code deliverable** — dependencies and API credentials must be installed locally for a running deployment. Browser-local persistence and CSV-based research are implemented; Supabase accounts, FastAPI analytics, SoDEX execution and ValueChain features remain on the roadmap.
+Consult https://docs.midnight.network/getting-started/installation and https://docs.midnight.network/guides/deploy-and-operate; use network-supported SDK versions from the compatibility matrix.
+
+**Security disclaimer:** Prototype software, not financial advice, not audited and no live trading. Strategy encryption protects exported files, not user-provided API prompt data or unencrypted local drafts.
+
+## Safe migration from an existing frontend
+
+Back up/commit first. Extract the new `indexforge/frontend` over your existing `indexforge/frontend` (do not nest another folder). Run `bash scripts/migrate-from-indexforge.sh` from Git Bash, or run `./scripts/migrate-from-indexforge.ps1` in PowerShell to remove obsolete SoSoValue API routes, the old component and logo, then reinstall dependencies. Existing `node_modules` and `package-lock.json` can remain; npm will reconcile them. Your prior saved drafts remain readable via the old localStorage key until new drafts are saved.
+
+---
+
+## Internal iteration: Wave 5 feature update
+
+**Note:** "Wave 5" here names a proposed VeilForge development milestone, **not an official fifth wave** of the three-wave Midnight Buildathon.
+
+This version retains the existing dark-purple Next.js dashboard and adds a **Wave 5 Tools** entry to the sidebar. Features implemented in source:
+
+| Feature | What actually works | Boundaries |
+|---|---|---|
+| Privacy-safe risk intelligence | Deterministic local concentration, drift, historical volatility assessment | Reports are educational; no prediction or trade execution |
+| Opt-in AI explanations | Sends only five categorical risk values to `/api/recommendations` | Requires `OPENAI_API_KEY`; external provider receives summary and request metadata |
+| Encrypted collaboration | AES-GCM/PBKDF2 encrypted review request/response files, matching review IDs, tamper/wrong-passphrase rejection | File exchange, not live collaboration; reviewer identity is self-declared; passphrase shared separately |
+| Cross-chain portfolio viewer | Reads public native ETH balances on Ethereum, Base, Arbitrum via server-side JSON-RPC | Public addresses only, not Midnight shielded assets; RPCs may rate-limit or fail; no tokens/bridges/transactions |
+| Automated drift watch | Recalculates suggested rebalance actions on changes and every 60 seconds with an open browser tab; CSV export | No background jobs, no trade execution, no wallet custody |
+| Enhanced Compact policy source | New `contracts/allocation-policy.compact` evaluates a complete eight-slot self-declared allocation and a public cap | Compilation, proof generation, deployment and wallet connectivity are NOT yet verified or provided |
+
+### Update an existing installation
+
+Back up/commit your changes and merge the package's `indexforge/frontend` and `indexforge/contracts` directories over your existing directories. **Do not** create a second nested frontend. If your project has already migrated from IndexForge to VeilForge, do not re-run the old one-time migration script. In Git Bash:
+
+```bash
+cd indexforge/frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:3000 and use **Wave 5 Tools** in the sidebar. The package uses the previous frontend dependencies plus the libraries already declared in `package.json`. If you need a new environment file, run `cp .env.example .env.local`, but do not overwrite one containing your keys.
+
+Run `npm run typecheck`, `npm test`, and `npm run build` in your machine after installation. Automated Node-level smoke checks for the Wave 5 privacy utility, review handoff and CSV generation passed in the preparation environment, but a complete Next.js build, live RPC check, and Compact compilation were not available there. These remain required verification steps.
+
+### Environment and privacy
+
+- `OPENAI_API_KEY`: optional, server-only. Opt in separately before sending categorical risk metrics to OpenAI.
+- `COINGECKO_DEMO_API_KEY`: optional for market data.
+- `ETHEREUM_RPC_URL`, `BASE_RPC_URL`, `ARBITRUM_RPC_URL`: optional trusted server-side read-only RPC endpoints. Defaults are public best-effort endpoints; a failure is reported as unavailable.
+- Encrypted collaboration files are created and read in-browser. Sharing the passphrase gives the recipient access to the entire exported portfolio snapshot. There is no cryptographic verification of reviewer identity or granular authorization enforcement.
+- Do not store real credentials, secrets, or wallet recovery phrases in this tool. This project has not been security-audited.
+
+### Relevant files
+
+- `frontend/src/components/wave5-tools.tsx` — new navigable tools, no visual redesign
+- `frontend/src/lib/collaboration.ts` — encrypted file-based reviewer exchange
+- `frontend/src/lib/wave5.ts` — local risk intelligence and plan export
+- `frontend/src/app/api/recommendations/route.ts` — sanitized, opt-in AI risk narrative
+- `frontend/src/app/api/chains/route.ts` — public, read-only chain balance RPC adapter
+- `frontend/tests/wave5.test.ts` — privacy and analytics unit tests
+- `contracts/allocation-policy.compact` — next-step research contract, not compile-verified
+
+Live multi-user synchronization, institutional permissions, cross-chain trading, and actual Midnight proof transactions remain separate engineering milestones.

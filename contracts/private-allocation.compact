@@ -1,0 +1,23 @@
+// SPDX-License-Identifier: Apache-2.0
+// VeilForge AI: Confidential Allocation Policy (research prototype)
+// Public: maximum allowed position percentage, count of successful attestations.
+// Private: total portfolio value and maximum position value supplied as circuit arguments.
+// IMPORTANT: This checks self-declared inputs, not a verified exchange account or wallet holdings.
+pragma language_version >= 0.28;
+import CompactStandardLibrary;
+
+export sealed ledger maxPositionBps: Uint<64>;
+export ledger successfulAttestations: Uint<64>;
+
+constructor(limitBps: Uint<64>) {
+  assert(limitBps > 0 && limitBps <= 10000, "Invalid cap in basis points");
+  maxPositionBps = disclose(limitBps);
+}
+
+export circuit attestAllocation(maxHoldingValue: Uint<64>, totalPortfolioValue: Uint<64>): [] {
+  assert(totalPortfolioValue > 0, "Portfolio value must be positive");
+  assert(totalPortfolioValue <= 1000000000000, "Scale values to avoid overflow");
+  assert(maxHoldingValue <= totalPortfolioValue, "Largest holding exceeds total value");
+  assert(maxHoldingValue * 10000 <= totalPortfolioValue * maxPositionBps, "Allocation exceeds cap");
+  successfulAttestations = (successfulAttestations + 1) as Uint<64>;
+}

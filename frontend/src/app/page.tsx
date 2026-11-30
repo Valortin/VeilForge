@@ -1,2 +1,2 @@
-import IndexForgeApp from "@/components/indexforge-app";
-export default function Home() { return <IndexForgeApp />; }
+import VeilForgeApp from "@/components/veilforge-app";
+export default function Home() { return <VeilForgeApp />; }

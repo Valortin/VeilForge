@@ -1,6 +1,6 @@
 import type { Theme } from "./types";
 
-// Starter lists are editorial presets, not SoSoValue's official sector membership.
+// Starter lists are editorial presets, not official market-provider classifications.
 export const UNIVERSES: Record<Exclude<Theme, "Custom">, string[]> = {
   "AI & Compute": ["TAO", "RENDER", "FET", "NEAR", "AKT", "GRT", "AR"],
   "DeFi": ["UNI", "AAVE", "CRV", "MKR", "LDO", "COMP", "PENDLE"],

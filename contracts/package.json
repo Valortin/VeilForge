@@ -1,0 +1,10 @@
+{
+  "name": "veilforge-compact-contract",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Midnight Compact confidential allocation policy proof source",
+  "scripts": {
+    "compile": "compact compile private-allocation.compact managed/private-allocation",
+    "compile:wave5": "compact compile allocation-policy.compact managed/allocation-policy"
+  }
+}

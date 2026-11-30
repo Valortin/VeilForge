@@ -23,7 +23,7 @@ export async function POST(request: Request) {
       body: JSON.stringify({
         model: process.env.OPENAI_MODEL || "gpt-4o-mini", temperature: 0.1,
         messages: [
-          { role: "system", content: "Translate the user's crypto index idea into a structured research configuration. Only select candidateSymbols from the supplied availableSymbols. Never assert market prices, simulated performance, live results, or guaranteed profit. If unclear choose a conservative, transparent interpretation." },
+          { role: "system", content: "Translate a public, non-sensitive portfolio research idea into a structured index configuration. Do not request or reveal private holdings. Only select candidateSymbols from the supplied availableSymbols. Never assert market prices, simulated performance, live results, or guaranteed profit. If unclear choose a conservative, transparent interpretation." },
           { role: "user", content: JSON.stringify({ prompt, availableSymbols }) }
         ],
         response_format: { type: "json_schema", json_schema: { name: "index_spec", strict: true, schema: {
