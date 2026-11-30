@@ -54,7 +54,12 @@ export async function decryptReview(envelope: ReviewEnvelope, passphrase: string
   if (salt.length !== 16 || iv.length !== 12 || data.length < 16 || data.length > 2000000) throw new Error("Invalid encrypted file.");
   try {
     const key = await derive(passphrase, salt);
-    const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, new Uint8Array(data));
+    // Web Crypto requires ArrayBuffer-backed inputs in newer DOM typings.
+    const ivBuffer = new ArrayBuffer(iv.byteLength);
+    new Uint8Array(ivBuffer).set(iv);
+    const dataBuffer = new ArrayBuffer(data.byteLength);
+    new Uint8Array(dataBuffer).set(data);
+    const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: ivBuffer }, key, dataBuffer);
     return validateReviewDocument(JSON.parse(new TextDecoder().decode(plain)));
   } catch { throw new Error("Incorrect passphrase, tampered file, or invalid review content."); }
 }
